@@ -1,0 +1,155 @@
+import java.io.*;
+import java.util.*;
+
+class Student implements Serializable {
+    int studentID;
+    String name;
+    double grade;
+
+    Student(int studentID, String name, double grade) {
+        this.studentID = studentID;
+        this.name = name;
+        this.grade = grade;
+    }
+
+    void display() {
+        System.out.println("ID: " + studentID + ", Name: " + name + ", Grade: " + grade);
+    }
+}
+
+class Employee implements Serializable {
+    int id;
+    String name;
+    String designation;
+    double salary;
+
+    Employee(int id, String name, String designation, double salary) {
+        this.id = id;
+        this.name = name;
+        this.designation = designation;
+        this.salary = salary;
+    }
+
+    void display() {
+        System.out.println("ID: " + id + ", Name: " + name + ", Designation: " + designation + ", Salary: " + salary);
+    }
+}
+
+public class DataProcessingApp {
+    static final String EMP_FILE = "employees.ser";
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        while (true) {
+            System.out.println("\n1. Sum of Integers (Autoboxing)");
+            System.out.println("2. Serialize & Deserialize Student");
+            System.out.println("3. Employee Management");
+            System.out.println("4. Exit");
+            System.out.print("Enter choice: ");
+            int choice = sc.nextInt();
+            sc.nextLine();
+            switch (choice) {
+                case 1:
+                    sumOfIntegers(sc);
+                    break;
+                case 2:
+                    handleStudentSerialization();
+                    break;
+                case 3:
+                    employeeMenu(sc);
+                    break;
+                case 4:
+                    System.out.println("Exiting...");
+                    return;
+                default:
+                    System.out.println("Invalid choice");
+            }
+        }
+    }
+
+    static void sumOfIntegers(Scanner sc) {
+        ArrayList<Integer> numbers = new ArrayList<>();
+        System.out.println("Enter integers separated by spaces:");
+        String[] inputs = sc.nextLine().split(" ");
+        for (String s : inputs) numbers.add(Integer.parseInt(s));
+        int sum = 0;
+        for (Integer num : numbers) sum += num;
+        System.out.println("Sum = " + sum);
+    }
+
+    static void handleStudentSerialization() {
+        try {
+            Student s1 = new Student(101, "Alice", 89.5);
+            ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("student.ser"));
+            out.writeObject(s1);
+            out.close();
+            ObjectInputStream in = new ObjectInputStream(new FileInputStream("student.ser"));
+            Student s2 = (Student) in.readObject();
+            in.close();
+            System.out.println("Deserialized Student:");
+            s2.display();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    static void employeeMenu(Scanner sc) {
+        while (true) {
+            System.out.println("\n1. Add Employee");
+            System.out.println("2. Display All Employees");
+            System.out.println("3. Back");
+            System.out.print("Enter choice: ");
+            int ch = sc.nextInt();
+            sc.nextLine();
+            if (ch == 1) addEmployee(sc);
+            else if (ch == 2) displayEmployees();
+            else if (ch == 3) break;
+            else System.out.println("Invalid choice");
+        }
+    }
+
+    static void addEmployee(Scanner sc) {
+        try {
+            System.out.print("Enter ID: ");
+            int id = sc.nextInt();
+            sc.nextLine();
+            System.out.print("Enter Name: ");
+            String name = sc.nextLine();
+            System.out.print("Enter Designation: ");
+            String des = sc.nextLine();
+            System.out.print("Enter Salary: ");
+            double sal = sc.nextDouble();
+            Employee e = new Employee(id, name, des, sal);
+            ArrayList<Employee> list = new ArrayList<>();
+            File f = new File(EMP_FILE);
+            if (f.exists()) {
+                ObjectInputStream in = new ObjectInputStream(new FileInputStream(EMP_FILE));
+                list = (ArrayList<Employee>) in.readObject();
+                in.close();
+            }
+            list.add(e);
+            ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(EMP_FILE));
+            out.writeObject(list);
+            out.close();
+            System.out.println("Employee added successfully.");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    static void displayEmployees() {
+        try {
+            File f = new File(EMP_FILE);
+            if (!f.exists()) {
+                System.out.println("No employee records found.");
+                return;
+            }
+            ObjectInputStream in = new ObjectInputStream(new FileInputStream(EMP_FILE));
+            ArrayList<Employee> list = (ArrayList<Employee>) in.readObject();
+            in.close();
+            for (Employee e : list) e.display();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
